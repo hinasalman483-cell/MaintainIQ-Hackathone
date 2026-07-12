@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaintainIQ – Assets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="App.css">
+</head>
+<body>
+
+  <div class="loading-screen" id="loadingScreen"><div class="loading-spinner"></div></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="app-layout">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="top-header" id="topHeader"></header>
+
+      <div class="page-content">
+        <!-- Tabs -->
+        <div class="tabs" id="mainTabs">
+          <button class="tab-btn active" data-tab="assets" onclick="switchTab('assets')">
+            <i class="fa-solid fa-boxes-stacked"></i> Assets
+          </button>
+          <button class="tab-btn" data-tab="issues" onclick="switchTab('issues')">
+            <i class="fa-solid fa-triangle-exclamation"></i> Issues
+          </button>
+          <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+            <i class="fa-solid fa-clock-rotate-left"></i> History
+          </button>
+          <button class="tab-btn" data-tab="analytics" onclick="switchTab('analytics')">
+            <i class="fa-solid fa-chart-pie"></i> Analytics
+          </button>
+        </div>
+
+        <!-- ====== ASSETS TAB ====== -->
+        <div class="tab-content active" id="tab-assets">
+          <!-- Toolbar -->
+          <div class="flex-between mb-4 animate-fade-in-up" style="flex-wrap:wrap;gap:12px;">
+            <div class="search-bar">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="assetSearch" placeholder="Search assets by name, code, location..." oninput="Utils.debounce(renderAssetsList, 250)(this.value)">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select class="filter-select" id="filterStatus" onchange="renderAssetsList()">
+                <option value="">All Status</option>
+                <option value="Operational">Operational</option>
+                <option value="Issue Reported">Issue Reported</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Out of Service">Out of Service</option>
+              </select>
+              <select class="filter-select" id="filterCategory" onchange="renderAssetsList()">
+                <option value="">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="HVAC">HVAC</option>
+                <option value="Appliances">Appliances</option>
+                <option value="Security">Security</option>
+                <option value="Safety">Safety</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Vehicle">Vehicle</option>
+                <option value="Other">Other</option>
+              </select>
+              <select class="filter-select" id="filterLocation" onchange="renderAssetsList()">
+                <option value="">All Locations</option>
+              </select>
+              <button class="btn btn-primary" onclick="openAddAssetModalFromAssets()">
+                <i class="fa-solid fa-plus"></i> Add Asset
+              </button>
+            </div>
+          </div>
+
+          <!-- Assets Grid -->
+          <div class="grid-auto" id="assetsGrid"></div>
+        </div>
+
+        <!-- ====== ISSUES TAB ====== -->
+        <div class="tab-content" id="tab-issues">
+          <div class="flex-between mb-4" style="flex-wrap:wrap;gap:12px;">
+            <div class="search-bar">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="issueSearch" placeholder="Search issues..." oninput="Utils.debounce(renderIssuesList, 250)(this.value)">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select class="filter-select" id="issueFilterStatus" onchange="renderIssuesList()">
+                <option value="">All Status</option>
+                <option value="Reported">Reported</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Inspection Started">Inspection Started</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+                <option value="Reopened">Reopened</option>
+              </select>
+              <select class="filter-select" id="issueFilterPriority" onchange="renderIssuesList()">
+                <option value="">All Priority</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <button class="btn btn-danger" onclick="openReportIssueModalFromAssets()">
+                <i class="fa-solid fa-triangle-exclamation"></i> Report Issue
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body" style="padding:0;">
+              <div class="table-container" style="border:none;">
+                <table class="data-table" id="issuesTable">
+                  <thead>
+                    <tr>
+                      <th>Issue #</th>
+                      <th>Title</th>
+                      <th>Asset</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Reporter</th>
+                      <th>Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====== HISTORY TAB ====== -->
+        <div class="tab-content" id="tab-history">
+          <div class="flex-between mb-4" style="flex-wrap:wrap;gap:12px;">
+            <div class="search-bar">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="historySearch" placeholder="Search history..." oninput="Utils.debounce(renderFullHistoryView, 250)(this.value)">
+            </div>
+            <select class="filter-select" id="historyFilterAction" onchange="renderFullHistoryView()">
+              <option value="">All Actions</option>
+              <option value="Asset Created">Asset Created</option>
+              <option value="Issue Reported">Issue Reported</option>
+              <option value="Status Changed">Status Changed</option>
+              <option value="Maintenance Completed">Maintenance Completed</option>
+              <option value="Issue Resolved">Issue Resolved</option>
+              <option value="Service Completed">Service Completed</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="card-body" id="fullHistoryContainer"></div>
+          </div>
+        </div>
+
+        <!-- ====== ANALYTICS TAB ====== -->
+        <div class="tab-content" id="tab-analytics">
+          <div class="grid-2">
+            <div class="card animate-fade-in-up">
+              <div class="card-header"><h3 class="card-title">Issues by Priority</h3></div>
+              <div class="chart-container" id="priorityChart"></div>
+            </div>
+            <div class="card animate-fade-in-up stagger-2">
+              <div class="card-header"><h3 class="card-title">Issues by Category</h3></div>
+              <div class="chart-container" id="issueCategoryChart"></div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:20px;">
+            <div class="card animate-fade-in-up stagger-3">
+              <div class="card-header"><h3 class="card-title">Asset Condition Breakdown</h3></div>
+              <div class="chart-container" id="conditionChart"></div>
+            </div>
+            <div class="card animate-fade-in-up stagger-4">
+              <div class="card-header"><h3 class="card-title">Technician Workload</h3></div>
+              <div class="chart-container" id="technicianChart"></div>
+            </div>
+          </div>
+          <div class="card animate-fade-in-up stagger-5" style="margin-top:20px;">
+            <div class="card-header"><h3 class="card-title">Summary Statistics</h3></div>
+            <div class="card-body" id="summaryStats"></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Asset Modal (reused) -->
+  <div class="modal-overlay" id="addAssetModalAssets">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Asset</h3>
+        <button class="modal-close" onclick="Modal.close('addAssetModalAssets')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="addAssetFormAssets" onsubmit="handleAddAssetFromAssets(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Asset Name *</label>
+              <input type="text" class="form-input" id="assetNameA" placeholder="e.g. Epson Projector" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Asset Code *</label>
+              <input type="text" class="form-input" id="assetCodeA" placeholder="e.g. AST-0008" required>
+              <div class="form-error" id="assetCodeErrorA">This asset code already exists!</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="assetCategoryA" required>
+                <option value="">Select Category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="HVAC">HVAC</option>
+                <option value="Appliances">Appliances</option>
+                <option value="Security">Security</option>
+                <option value="Safety">Safety</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Vehicle">Vehicle</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location *</label>
+              <input type="text" class="form-input" id="assetLocationA" placeholder="e.g. Conference Room A" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Condition *</label>
+              <select class="form-select" id="assetConditionA" required>
+                <option value="">Select Condition</option>
+                <option value="Excellent">Excellent</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Poor">Poor</option>
+                <option value="Broken">Broken</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status *</label>
+              <select class="form-select" id="assetStatusA" required>
+                <option value="Operational">Operational</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Out of Service">Out of Service</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Assigned Technician</label>
+              <input type="text" class="form-input" id="assetTechnicianA" placeholder="e.g. Rahul Sharma">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Service Date</label>
+              <input type="date" class="form-input" id="assetLastServiceA">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Next Service Date</label>
+            <input type="date" class="form-input" id="assetNextServiceA">
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('addAssetModalAssets')">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Asset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Issue Modal (reused) -->
+  <div class="modal-overlay" id="reportIssueModalAssets">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Report Issue</h3>
+        <button class="modal-close" onclick="Modal.close('reportIssueModalAssets')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-triage-box hidden" id="aiTriageBoxA"></div>
+        <form id="reportIssueFormAssets" onsubmit="handleReportIssueFromAssets(event)">
+          <div class="form-group">
+            <label class="form-label">Select Asset *</label>
+            <select class="form-select" id="issueAssetA" required><option value="">Choose Asset</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Describe the Issue *</label>
+            <textarea class="form-textarea" id="issueDescriptionA" placeholder="Describe what's wrong..." required oninput="handleAITriageA(this.value)"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Title *</label>
+              <input type="text" class="form-input" id="issueTitleA" placeholder="Brief title" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority *</label>
+              <select class="form-select" id="issuePriorityA" required>
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="issueCategoryA" required>
+                <option value="">Select Category</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Software">Software</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Structural">Structural</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Evidence Image URL</label>
+              <input type="text" class="form-input" id="issueEvidenceA" placeholder="https://example.com/photo.jpg">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Reporter Name *</label>
+              <input type="text" class="form-input" id="issueReporterNameA" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reporter Email *</label>
+              <input type="email" class="form-input" id="issueReporterEmailA" placeholder="your@email.com" required>
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('reportIssueModalAssets')">Cancel</button>
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-triangle-exclamation"></i> Submit Issue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Issue Detail Modal -->
+  <div class="modal-overlay" id="issueDetailModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="issueDetailTitle">Issue Details</h3>
+        <button class="modal-close" onclick="Modal.close('issueDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="issueDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Maintenance Modal -->
+  <div class="modal-overlay" id="maintenanceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Complete Maintenance</h3>
+        <button class="modal-close" onclick="Modal.close('maintenanceModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="maintenanceForm" onsubmit="handleCompleteMaintenance(event)">
+          <input type="hidden" id="maintIssueNumber">
+          <div class="form-group">
+            <label class="form-label">Inspection / Maintenance Notes</label>
+            <textarea class="form-textarea" id="maintNotes" placeholder="What was done..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Parts Replaced</label>
+            <input type="text" class="form-input" id="maintParts" placeholder="e.g. Pickup Roller, Belt">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cost ($)</label>
+            <input type="number" class="form-input" id="maintCost" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Completion Date</label>
+            <input type="date" class="form-input" id="maintDate">
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('maintenanceModal')">Cancel</button>
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-check"></i> Resolve Issue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="script.js"></script>
+  <script src="qr.js"></script>
+  <script src="history.js"></script>
+  <script src="issue.js"></script>
+
+  <script>
+    /* ============================================
+       Assets Page Logic
+       ============================================ */
+
+    let currentIssueNumber = null;
+
+    /* ---- Tab Switching ---- */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      /* Refresh content */
+      if (tabName === 'assets') renderAssetsList();
+      if (tabName === 'issues') renderIssuesList();
+      if (tabName === 'history') renderFullHistoryView();
+      if (tabName === 'analytics') renderAnalytics();
+    }
+
+    /* ---- Populate Location Filter ---- */
+    function populateLocationFilter() {
+      const select = document.getElementById('filterLocation');
+      if (!select) return;
+      const assets = Storage.getAssets();
+      const locations = [...new Set(assets.map(a => a.location))].sort();
+      select.innerHTML = '<option value="">All Locations</option>' +
+        locations.map(l => `<option value="${l}">${l}</option>`).join('');
+    }
+
+    /* ---- Render Assets Grid ---- */
+    function renderAssetsList() {
+      const grid = document.getElementById('assetsGrid');
+      if (!grid) return;
+
+      let assets = Storage.getAssets();
+      const search = (document.getElementById('assetSearch')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('filterStatus')?.value || '';
+      const categoryFilter = document.getElementById('filterCategory')?.value || '';
+      const locationFilter = document.getElementById('filterLocation')?.value || '';
+
+      if (search) {
+        assets = assets.filter(a =>
+          a.name.toLowerCase().includes(search) ||
+          a.code.toLowerCase().includes(search) ||
+          a.location.toLowerCase().includes(search) ||
+          a.category.toLowerCase().includes(search) ||
+          (a.technician && a.technician.toLowerCase().includes(search))
+        );
+      }
+      if (statusFilter) assets = assets.filter(a => a.status === statusFilter);
+      if (categoryFilter) assets = assets.filter(a => a.category === categoryFilter);
+      if (locationFilter) assets = assets.filter(a => a.location === locationFilter);
+
+      if (assets.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="empty-state-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <h3>No Assets Found</h3>
+            <p>${search ? 'Try a different search term.' : 'Add your first asset to get started.'}</p>
+            <button class="btn btn-primary" onclick="openAddAssetModalFromAssets()"><i class="fa-solid fa-plus"></i> Add Asset</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = assets.map((a, i) => {
+        const days = Utils.daysUntil(a.nextService);
+        const isOverdue = days !== null && days < 0;
+        const isSoon = days !== null && days >= 0 && days <= 7;
+
+        let serviceBadge = '';
+        if (isOverdue) serviceBadge = '<span class="badge badge-red text-xs">Overdue</span>';
+        else if (isSoon) serviceBadge = '<span class="badge badge-yellow text-xs">Due Soon</span>';
+
+        return `
+          <div class="asset-card animate-fade-in-up stagger-${Math.min(i + 1, 6)}" onclick="window.location.href='asset-details.html?code=${a.code}'">
+            <div class="asset-card-header">
+              <div>
+                <div class="asset-card-name">${Utils.escapeHtml(a.name)}</div>
+                <div class="asset-card-code">${a.code}</div>
+              </div>
+              <span class="badge ${Utils.statusBadge(a.status)}">${a.status}</span>
+            </div>
+            <div class="asset-card-body">
+              <div class="asset-card-info">
+                <div class="asset-card-info-row">
+                  <i class="fa-solid fa-layer-group"></i>
+                  <span>${a.category}</span>
+                </div>
+                <div class="asset-card-info-row">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span>${Utils.escapeHtml(a.location)}</span>
+                </div>
+                <div class="asset-card-info-row">
+                  <i class="fa-solid fa-heart-pulse"></i>
+                  <span>Condition: </span>
+                  <span class="badge ${Utils.conditionBadge(a.condition)}" style="padding:2px 8px;font-size:10px;">${a.condition}</span>
+                </div>
+                <div class="asset-card-info-row">
+                  <i class="fa-solid fa-user-gear"></i>
+                  <span>${a.technician || 'Unassigned'}</span>
+                </div>
+                ${a.nextService ? `
+                <div class="asset-card-info-row">
+                  <i class="fa-solid fa-calendar-check"></i>
+                  <span>Service: ${Utils.formatDate(a.nextService)}</span>
+                  ${serviceBadge}
+                </div>` : ''}
+              </div>
+            </div>
+            <div class="asset-card-footer">
+              <div style="font-size:11px;color:var(--text-muted);">${Storage.getIssuesByAsset(a.code).filter(i => i.status !== 'Closed' && i.status !== 'Resolved').length} open issues</div>
+              <div class="asset-card-actions" onclick="event.stopPropagation();">
+                <button title="View Details" onclick="window.location.href='asset-details.html?code=${a.code}'"><i class="fa-solid fa-eye"></i></button>
+                <button title="QR Code" onclick="showQuickQR('${a.code}')"><i class="fa-solid fa-qrcode"></i></button>
+                <button title="Delete" onclick="deleteAssetConfirm('${a.code}','${Utils.escapeHtml(a.name)}')"><i class="fa-solid fa-trash" style="color:var(--red);"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ---- Quick QR Modal ---- */
+    function showQuickQR(code) {
+      let modal = document.getElementById('quickQRModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'quickQRModal';
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+          <div class="modal" style="max-width:400px;">
+            <div class="modal-header">
+              <h3 class="modal-title">QR Code</h3>
+              <button class="modal-close" onclick="Modal.close('quickQRModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+              <div class="qr-display">
+                <div id="quickQRContainer"></div>
+                <div style="font-size:12px;color:var(--text-muted);text-align:center;word-break:break-all;" id="quickQRUrl"></div>
+                <div class="qr-actions">
+                  <button class="btn btn-sm btn-primary" onclick="QRManager.download(currentQRCode)"><i class="fa-solid fa-download"></i> Download</button>
+                  <button class="btn btn-sm btn-outline" onclick="QRManager.copyLink(currentQRCode)"><i class="fa-solid fa-copy"></i> Copy Link</button>
+                  <button class="btn btn-sm btn-outline" onclick="QRManager.openPublicPage(currentQRCode)"><i class="fa-solid fa-external-link"></i> Open</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        modal.addEventListener('click', (e) => { if (e.target === modal) Modal.close('quickQRModal'); });
+        document.body.appendChild(modal);
+      }
+      window.currentQRCode = code;
+      Modal.open('quickQRModal');
+      setTimeout(() => {
+        const url = QRManager.generate('quickQRContainer', code, 200);
+        const urlEl = document.getElementById('quickQRUrl');
+        if (urlEl) urlEl.textContent = url;
+      }, 100);
+    }
+
+    /* ---- Delete Asset ---- */
+    function deleteAssetConfirm(code, name) {
+      if (confirm(`Delete asset "${name}" (${code})?\n\nThis will also delete all related issues. This cannot be undone.`)) {
+        HistoryManager.logAssetDeleted(code, name);
+        const result = Storage.deleteAsset(code);
+        if (result.success) {
+          Storage.addNotification({ text: `Asset "${name}" (${code}) was deleted` });
+          Toast.success('Deleted', result.message);
+          renderAssetsList();
+          document.getElementById('sidebar').innerHTML = getSidebarHTML();
+          Sidebar.setActiveNav();
+        }
+      }
+    }
+
+    /* ---- Render Issues Table ---- */
+    function renderIssuesList() {
+      const tbody = document.querySelector('#issuesTable tbody');
+      if (!tbody) return;
+
+      let issues = Storage.getIssues();
+      const search = (document.getElementById('issueSearch')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('issueFilterStatus')?.value || '';
+      const priorityFilter = document.getElementById('issueFilterPriority')?.value || '';
+
+      if (search) {
+        issues = issues.filter(i =>
+          i.number.toLowerCase().includes(search) ||
+          i.title.toLowerCase().includes(search) ||
+          i.assetCode.toLowerCase().includes(search) ||
+          (i.reporterName && i.reporterName.toLowerCase().includes(search))
+        );
+      }
+      if (statusFilter) issues = issues.filter(i => i.status === statusFilter);
+      if (priorityFilter) issues = issues.filter(i => i.priority === priorityFilter);
+
+      if (issues.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">No issues found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = issues.map(issue => {
+        const asset = Storage.getAssetByCode(issue.assetCode);
+        return `
+          <tr>
+            <td><span style="font-weight:600;color:var(--primary);">${issue.number}</span></td>
+            <td style="max-width:200px;" class="truncate">${Utils.escapeHtml(issue.title)}</td>
+            <td>${asset ? `<a href="asset-details.html?code=${issue.assetCode}" style="color:var(--primary);font-weight:500;">${Utils.escapeHtml(asset.name)}</a>` : issue.assetCode}</td>
+            <td><span class="badge ${Utils.priorityBadge(issue.priority)}">${issue.priority}</span></td>
+            <td><span class="badge ${Utils.statusBadge(issue.status)}">${issue.status}</span></td>
+            <td style="font-size:12px;">${Utils.escapeHtml(issue.reporterName || 'N/A')}</td>
+            <td style="font-size:12px;color:var(--text-muted);">${Utils.formatDate(issue.createdAt)}</td>
+            <td>
+              <button class="btn btn-sm btn-ghost" onclick="openIssueDetail('${issue.number}')" title="View Details"><i class="fa-solid fa-eye"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ---- Issue Detail Modal ---- */
+    function openIssueDetail(number) {
+      const issue = Storage.getIssueByNumber(number);
+      if (!issue) return;
+
+      const asset = Storage.getAssetByCode(issue.assetCode);
+      document.getElementById('issueDetailTitle').textContent = issue.number + ' – ' + issue.title;
+
+      const nextStatuses = IssueManager.getNextStatuses(issue.status);
+
+      document.getElementById('issueDetailBody').innerHTML = `
+        <!-- Workflow Steps -->
+        <div class="workflow-steps">
+          ${IssueManager.statuses.map(s => {
+            const idx = IssueManager.statuses.indexOf(issue.status);
+            const sIdx = IssueManager.statuses.indexOf(s);
+            let cls = '';
+            if (s === issue.status) cls = 'active';
+            else if (sIdx < idx) cls = 'completed';
+            return `<span class="workflow-step ${cls}">${s}</span>${sIdx < IssueManager.statuses.length - 1 ? '<i class="fa-solid fa-chevron-right workflow-arrow"></i>' : ''}`;
+          }).join('')}
+        </div>
+
+        <!-- Details -->
+        <div style="margin-bottom:20px;">
+          <div class="issue-detail-row"><span class="issue-detail-label">Issue Number</span><span class="issue-detail-value">${issue.number}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Title</span><span class="issue-detail-value">${Utils.escapeHtml(issue.title)}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Asset</span><span class="issue-detail-value">${asset ? Utils.escapeHtml(asset.name) + ' (' + issue.assetCode + ')' : issue.assetCode}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Priority</span><span class="issue-detail-value"><span class="badge ${Utils.priorityBadge(issue.priority)}">${issue.priority}</span></span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Category</span><span class="issue-detail-value">${issue.category}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Status</span><span class="issue-detail-value"><span class="badge ${Utils.statusBadge(issue.status)}">${issue.status}</span></span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Reporter</span><span class="issue-detail-value">${Utils.escapeHtml(issue.reporterName)} (${Utils.escapeHtml(issue.reporterEmail || '')})</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Created</span><span class="issue-detail-value">${Utils.formatDateTime(issue.createdAt)}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Updated</span><span class="issue-detail-value">${Utils.formatDateTime(issue.updatedAt)}</span></div>
+          ${issue.description ? `<div class="issue-detail-row" style="flex-direction:column;gap:4px;"><span class="issue-detail-label">Description</span><span class="issue-detail-value" style="max-width:100%;text-align:left;line-height:1.6;">${Utils.escapeHtml(issue.description)}</span></div>` : ''}
+        </div>
+
+        <!-- Maintenance Info -->
+        ${issue.maintenance ? `
+        <div class="maintenance-section">
+          <h4><i class="fa-solid fa-wrench" style="color:var(--green);"></i> Maintenance Record</h4>
+          <div class="issue-detail-row"><span class="issue-detail-label">Notes</span><span class="issue-detail-value">${Utils.escapeHtml(issue.maintenance.notes)}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Parts Replaced</span><span class="issue-detail-value">${Utils.escapeHtml(issue.maintenance.partsReplaced || 'None')}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Cost</span><span class="issue-detail-value">$${issue.maintenance.cost || 0}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Completion Date</span><span class="issue-detail-value">${Utils.formatDate(issue.maintenance.completionDate)}</span></div>
+        </div>` : ''}
+
+        <!-- Action Buttons -->
+        ${nextStatuses.length > 0 ? `
+        <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;">
+          ${nextStatuses.map(s => {
+            if (s === 'Resolved') {
+              return `<button class="btn btn-success btn-sm" onclick="openMaintenanceForm('${issue.number}')"><i class="fa-solid fa-wrench"></i> Resolve with Maintenance</button>`;
+            }
+            return `<button class="btn btn-sm ${s === 'Closed' ? 'btn-primary' : s === 'Reopened' ? 'btn-danger' : 'btn-outline'}" onclick="changeIssueStatus('${issue.number}','${s}')">${s}</button>`;
+          }).join('')}
+        </div>` : ''}
+      `;
+
+      Modal.open('issueDetailModal');
+    }
+
+    /* ---- Change Issue Status ---- */
+    function changeIssueStatus(number, newStatus) {
+      if (IssueManager.changeStatus(number, newStatus, 'User')) {
+        Modal.close('issueDetailModal');
+        renderIssuesList();
+        document.getElementById('sidebar').innerHTML = getSidebarHTML();
+        Sidebar.setActiveNav();
+        Notifications.updateBadge();
+      }
+    }
+
+    /* ---- Maintenance Form ---- */
+    function openMaintenanceForm(number) {
+      currentIssueNumber = number;
+      document.getElementById('maintIssueNumber').value = number;
+      document.getElementById('maintDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('maintenanceForm').reset();
+      document.getElementById('maintIssueNumber').value = number;
+      document.getElementById('maintDate').value = new Date().toISOString().split('T')[0];
+      Modal.close('issueDetailModal');
+      Modal.open('maintenanceModal');
+    }
+
+    function handleCompleteMaintenance(e) {
+      e.preventDefault();
+      const number = document.getElementById('maintIssueNumber').value;
+      const cost = document.getElementById('maintCost').value;
+
+      if (cost !== '' && Number(cost) < 0) {
+        Toast.error('Invalid Cost', 'Cost cannot be negative.');
+        return;
+      }
+
+      const ok = IssueManager.resolveWithMaintenance(number, {
+        notes: document.getElementById('maintNotes').value.trim(),
+        partsReplaced: document.getElementById('maintParts').value.trim(),
+        cost: cost,
+        completionDate: document.getElementById('maintDate').value,
+        evidence: ''
+      }, 'Technician');
+
+      if (ok) {
+        Modal.close('maintenanceModal');
+        renderIssuesList();
+        renderAssetsList();
+        document.getElementById('sidebar').innerHTML = getSidebarHTML();
+        Sidebar.setActiveNav();
+        Notifications.updateBadge();
+      }
+    }
+
+    /* ---- Full History View ---- */
+    function renderFullHistoryView() {
+      const search = document.getElementById('historySearch')?.value || '';
+      const action = document.getElementById('historyFilterAction')?.value || '';
+      HistoryManager.renderFullHistory('fullHistoryContainer', search, { action });
+    }
+
+    /* ---- Analytics ---- */
+    function renderAnalytics() {
+      const issues = Storage.getIssues();
+      const assets = Storage.getAssets();
+      const total = assets.length || 1;
+
+      /* Priority Chart */
+      const priorityContainer = document.getElementById('priorityChart');
+      if (priorityContainer) {
+        const priorities = ['Critical', 'High', 'Medium', 'Low'];
+        const colors = ['red', 'orange', 'yellow', 'blue'];
+        const totalI = issues.length || 1;
+        priorityContainer.innerHTML = priorities.map((p, i) => {
+          const count = issues.filter(i => i.priority === p).length;
+          return `
+            <div class="chart-bar-group">
+              <div class="chart-bar-label"><span>${p}</span><span>${count} (${Math.round(count/totalI*100)}%)</span></div>
+              <div class="chart-bar-track"><div class="chart-bar-fill ${colors[i]}" data-width="${Math.round(count/totalI*100)}"></div></div>
+            </div>`;
+        }).join('');
+        requestAnimationFrame(() => {
+          priorityContainer.querySelectorAll('.chart-bar-fill').forEach(b => b.style.width = b.dataset.width + '%');
+        });
+      }
+
+      /* Issue Category Chart */
+      const catContainer = document.getElementById('issueCategoryChart');
+      if (catContainer) {
+        const catMap = {};
+        issues.forEach(i => { catMap[i.category] = (catMap[i.category] || 0) + 1; });
+        const colors = ['blue', 'green', 'yellow', 'red', 'orange', 'purple', 'cyan'];
+        const entries = Object.entries(catMap).sort((a,b) => b[1] - a[1]);
+        const totalI = issues.length || 1;
+        catContainer.innerHTML = entries.map(([cat, count], i) => `
+          <div class="chart-bar-group">
+            <div class="chart-bar-label"><span>${cat}</span><span>${count} (${Math.round(count/totalI*100)}%)</span></div>
+            <div class="chart-bar-track"><div class="chart-bar-fill ${colors[i%colors.length]}" data-width="${Math.round(count/totalI*100)}"></div></div>
+          </div>
+        `).join('');
+        requestAnimationFrame(() => {
+          catContainer.querySelectorAll('.chart-bar-fill').forEach(b => b.style.width = b.dataset.width + '%');
+        });
+      }
+
+      /* Condition Chart */
+      const condContainer = document.getElementById('conditionChart');
+      if (condContainer) {
+        const conditions = ['Excellent', 'Good', 'Fair', 'Poor', 'Broken'];
+        const colors = ['green', 'blue', 'yellow', 'orange', 'red'];
+        condContainer.innerHTML = conditions.map((c, i) => {
+          const count = assets.filter(a => a.condition === c).length;
+          return `
+            <div class="chart-bar-group">
+              <div class="chart-bar-label"><span>${c}</span><span>${count} (${Math.round(count/total*100)}%)</span></div>
+              <div class="chart-bar-track"><div class="chart-bar-fill ${colors[i]}" data-width="${Math.round(count/total*100)}"></div></div>
+            </div>`;
+        }).join('');
+        requestAnimationFrame(() => {
+          condContainer.querySelectorAll('.chart-bar-fill').forEach(b => b.style.width = b.dataset.width + '%');
+        });
+      }
+
+      /* Technician Chart */
+      const techContainer = document.getElementById('technicianChart');
+      if (techContainer) {
+        const techMap = {};
+        assets.forEach(a => {
+          if (a.technician) techMap[a.technician] = (techMap[a.technician] || 0) + 1;
+        });
+        const colors = ['blue', 'green', 'yellow', 'red', 'orange', 'purple', 'cyan'];
+        const entries = Object.entries(techMap).sort((a,b) => b[1] - a[1]);
+        const maxTech = entries.length > 0 ? entries[0][1] : 1;
+        techContainer.innerHTML = entries.map(([tech, count], i) => `
+          <div class="chart-bar-group">
+            <div class="chart-bar-label"><span>${tech}</span><span>${count} assets</span></div>
+            <div class="chart-bar-track"><div class="chart-bar-fill ${colors[i%colors.length]}" data-width="${Math.round(count/maxTech*100)}"></div></div>
+          </div>
+        `).join('') || '<div style="text-align:center;padding:20px;color:var(--text-muted);">No data</div>';
+        requestAnimationFrame(() => {
+          techContainer.querySelectorAll('.chart-bar-fill').forEach(b => b.style.width = b.dataset.width + '%');
+        });
+      }
+
+      /* Summary Stats */
+      const summaryEl = document.getElementById('summaryStats');
+      if (summaryEl) {
+        const totalCost = issues.reduce((sum, i) => sum + (i.maintenance?.cost || 0), 0);
+        const avgResolveDays = issues.filter(i => i.status === 'Resolved' || i.status === 'Closed').map(i => {
+          return Math.ceil((new Date(i.updatedAt) - new Date(i.createdAt)) / 86400000);
+        });
+        const avgDays = avgResolveDays.length > 0 ? (avgResolveDays.reduce((a,b)=>a+b,0) / avgResolveDays.length).toFixed(1) : 'N/A';
+
+        summaryEl.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;">
+            <div style="padding:16px;background:var(--bg-secondary);border-radius:var(--radius-sm);text-align:center;">
+              <div style="font-size:24px;font-weight:800;color:var(--primary);">${issues.length}</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Issues</div>
+            </div>
+            <div style="padding:16px;background:var(--bg-secondary);border-radius:var(--radius-sm);text-align:center;">
+              <div style="font-size:24px;font-weight:800;color:var(--green);">$${totalCost.toFixed(2)}</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total Maintenance Cost</div>
+            </div>
+            <div style="padding:16px;background:var(--bg-secondary);border-radius:var(--radius-sm);text-align:center;">
+              <div style="font-size:24px;font-weight:800;color:var(--orange);">${avgDays}</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Avg Resolution Days</div>
+            </div>
+            <div style="padding:16px;background:var(--bg-secondary);border-radius:var(--radius-sm);text-align:center;">
+              <div style="font-size:24px;font-weight:800;color:var(--purple);">${Storage.getHistory().length}</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">History Entries</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* ---- Add Asset from Assets Page ---- */
+    function openAddAssetModalFromAssets() {
+      const assets = Storage.getAssets();
+      const maxNum = assets.reduce((max, a) => {
+        const m = a.code.match(/AST-(\d+)/);
+        return m ? Math.max(max, parseInt(m[1])) : max;
+      }, 0);
+      document.getElementById('addAssetFormAssets').reset();
+      document.getElementById('assetCodeA').value = 'AST-' + String(maxNum + 1).padStart(4, '0');
+      document.getElementById('assetCodeErrorA').parentElement.classList.remove('has-error');
+      Modal.open('addAssetModalAssets');
+    }
+
+    function handleAddAssetFromAssets(e) {
+      e.preventDefault();
+      const code = document.getElementById('assetCodeA').value.trim();
+      if (Storage.getAssetByCode(code)) {
+        document.getElementById('assetCodeErrorA').parentElement.classList.add('has-error');
+        return;
+      }
+      document.getElementById('assetCodeErrorA').parentElement.classList.remove('has-error');
+
+      const result = Storage.addAsset({
+        code,
+        name: document.getElementById('assetNameA').value.trim(),
+        category: document.getElementById('assetCategoryA').value,
+        location: document.getElementById('assetLocationA').value.trim(),
+        condition: document.getElementById('assetConditionA').value,
+        status: document.getElementById('assetStatusA').value,
+        technician: document.getElementById('assetTechnicianA').value.trim(),
+        lastService: document.getElementById('assetLastServiceA').value,
+        nextService: document.getElementById('assetNextServiceA').value
+      });
+
+      if (result.success) {
+        HistoryManager.logAssetCreated(code, result.message.includes('successfully') ? document.getElementById('assetNameA').value.trim() : code);
+        Storage.addNotification({ text: `New asset created: ${code}` });
+        Modal.close('addAssetModalAssets');
+        Toast.success('Created', result.message);
+        renderAssetsList();
+        populateLocationFilter();
+        document.getElementById('sidebar').innerHTML = getSidebarHTML();
+        Sidebar.setActiveNav();
+      }
+    }
+
+    /* ---- Report Issue from Assets Page ---- */
+    function openReportIssueModalFromAssets() {
+      document.getElementById('reportIssueFormAssets').reset();
+      document.getElementById('aiTriageBoxA').classList.add('hidden');
+      const select = document.getElementById('issueAssetA');
+      const assets = Storage.getAssets();
+      select.innerHTML = '<option value="">Choose Asset</option>' + assets.map(a => `<option value="${a.code}">${a.name} (${a.code})</option>`).join('');
+      Modal.open('reportIssueModalAssets');
+    }
+
+    function handleAITriageA(text) {
+      clearTimeout(triageDebounce);
+      const box = document.getElementById('aiTriageBoxA');
+      if (!box) return;
+      if (text.trim().length < 8) { box.classList.add('hidden'); return; }
+
+      triageDebounce = setTimeout(() => {
+        const result = IssueManager.analyzeDescription(text);
+        if (!result) { box.classList.add('hidden'); return; }
+
+        box.innerHTML = `
+          <div class="ai-triage-header">
+            <span class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggestion</span>
+            <span class="ai-triage-title">Auto-analyzed from your description</span>
+          </div>
+          <div class="ai-suggestion-grid">
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Suggested Title</div><div class="ai-suggestion-value">${result.title}</div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Priority</div><div class="ai-suggestion-value"><span class="badge ${Utils.priorityBadge(result.priority)}">${result.priority}</span></div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Category</div><div class="ai-suggestion-value">${result.category}</div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Confidence</div><div class="ai-suggestion-value" style="color:var(--green);">High</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Possible Causes</div><ul class="ai-causes-list">${result.causes.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+            <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Initial Checks</div><ul class="ai-checks-list">${result.checks.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+          </div>
+        `;
+
+        const titleInput = document.getElementById('issueTitleA');
+        if (titleInput && !titleInput.value) titleInput.value = result.title;
+        document.getElementById('issuePriorityA').value = result.priority;
+        document.getElementById('issueCategoryA').value = result.category;
+        box.classList.remove('hidden');
+      }, 600);
+    }
+
+    function handleReportIssueFromAssets(e) {
+      e.preventDefault();
+      const assetCode = document.getElementById('issueAssetA').value;
+      const title = document.getElementById('issueTitleA').value.trim();
+      const priority = document.getElementById('issuePriorityA').value;
+      const category = document.getElementById('issueCategoryA').value;
+      const reporterName = document.getElementById('issueReporterNameA').value.trim();
+      const reporterEmail = document.getElementById('issueReporterEmailA').value.trim();
+
+      if (!assetCode || !title || !priority || !category || !reporterName || !reporterEmail) {
+        Toast.warning('Missing Fields', 'Please fill all required fields.');
+        return;
+      }
+
+      const result = Storage.addIssue({
+        assetCode, title,
+        description: document.getElementById('issueDescriptionA').value.trim(),
+        priority, category,
+        evidence: document.getElementById('issueEvidenceA').value.trim(),
+        reporterName, reporterEmail
+      });
+
+      if (result.success) {
+        HistoryManager.logIssueReported(assetCode, result.number, title, reporterName);
+        Storage.addNotification({ text: `New issue ${result.number}: ${title}` });
+        Modal.close('reportIssueModalAssets');
+        Toast.success('Reported', `Issue ${result.number} created!`);
+        renderIssuesList();
+        renderAssetsList();
+        document.getElementById('sidebar').innerHTML = getSidebarHTML();
+        Sidebar.setActiveNav();
+        Notifications.updateBadge();
+      }
+    }
+
+    /* ---- Init ---- */
+    document.addEventListener('DOMContentLoaded', () => {
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar) sidebar.innerHTML = getSidebarHTML();
+      const header = document.getElementById('topHeader');
+      if (header) header.innerHTML = getTopHeaderHTML('Assets & Management');
+
+      initApp('Assets');
+
+      /* Check URL tab param */
+      const tab = Utils.getParam('tab');
+      if (tab && ['issues', 'history', 'analytics'].includes(tab)) {
+        switchTab(tab);
+      } else {
+        renderAssetsList();
+      }
+
+      populateLocationFilter();
+    });
+  </script>
+
+</body>
+</html>

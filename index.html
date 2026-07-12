@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaintainIQ – Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="App.css">
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- App Layout -->
+  <div class="app-layout">
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      <header class="top-header" id="topHeader"></header>
+
+      <!-- Page Content -->
+      <div class="page-content">
+
+        <!-- Quick Actions -->
+        <div class="quick-actions animate-fade-in-up">
+          <button class="btn btn-primary" onclick="openAddAssetModal()">
+            <i class="fa-solid fa-plus"></i> Add Asset
+          </button>
+          <button class="btn btn-outline" onclick="openReportIssueModal()">
+            <i class="fa-solid fa-triangle-exclamation"></i> Report Issue
+          </button>
+          <button class="btn btn-ghost" onclick="exportData()">
+            <i class="fa-solid fa-download"></i> Export JSON
+          </button>
+          <button class="btn btn-ghost" style="margin-left:auto;" onclick="resetDemoData()">
+            <i class="fa-solid fa-rotate-left"></i> Reset Demo
+          </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Charts Row -->
+        <div class="grid-2">
+          <!-- Status Distribution -->
+          <div class="card animate-fade-in-up stagger-3">
+            <div class="card-header">
+              <h3 class="card-title">Asset Status Distribution</h3>
+            </div>
+            <div class="donut-chart-wrap" id="donutChart"></div>
+          </div>
+
+          <!-- Category Breakdown -->
+          <div class="card animate-fade-in-up stagger-4">
+            <div class="card-header">
+              <h3 class="card-title">Assets by Category</h3>
+            </div>
+            <div class="chart-container" id="categoryChart"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="grid-2">
+          <!-- Recent Activity -->
+          <div class="card animate-fade-in-up stagger-5">
+            <div class="card-header">
+              <h3 class="card-title">Recent Activity</h3>
+              <a href="assets.html?tab=history" class="btn btn-sm btn-ghost">View All</a>
+            </div>
+            <div class="card-body" id="recentActivity" style="max-height:360px;overflow-y:auto;"></div>
+          </div>
+
+          <!-- Open Issues -->
+          <div class="card animate-fade-in-up stagger-6">
+            <div class="card-header">
+              <h3 class="card-title">Open Issues</h3>
+              <a href="assets.html?tab=issues" class="btn btn-sm btn-ghost">View All</a>
+            </div>
+            <div class="card-body" id="openIssues" style="max-height:360px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- Upcoming Services -->
+        <div class="card animate-fade-in-up" style="margin-top:20px;">
+          <div class="card-header">
+            <h3 class="card-title">Upcoming Service Schedule</h3>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-container" style="border:none;">
+              <table class="data-table" id="serviceTable">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Code</th>
+                    <th>Location</th>
+                    <th>Last Service</th>
+                    <th>Next Service</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Asset Modal -->
+  <div class="modal-overlay" id="addAssetModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Asset</h3>
+        <button class="modal-close" onclick="Modal.close('addAssetModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="addAssetForm" onsubmit="handleAddAsset(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Asset Name *</label>
+              <input type="text" class="form-input" id="assetName" placeholder="e.g. Epson Projector" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Asset Code *</label>
+              <input type="text" class="form-input" id="assetCode" placeholder="e.g. AST-0008" required>
+              <div class="form-error" id="assetCodeError">This asset code already exists!</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="assetCategory" required>
+                <option value="">Select Category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="HVAC">HVAC</option>
+                <option value="Appliances">Appliances</option>
+                <option value="Security">Security</option>
+                <option value="Safety">Safety</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Vehicle">Vehicle</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location *</label>
+              <input type="text" class="form-input" id="assetLocation" placeholder="e.g. Conference Room A" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Condition *</label>
+              <select class="form-select" id="assetCondition" required>
+                <option value="">Select Condition</option>
+                <option value="Excellent">Excellent</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Poor">Poor</option>
+                <option value="Broken">Broken</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status *</label>
+              <select class="form-select" id="assetStatus" required>
+                <option value="Operational">Operational</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Out of Service">Out of Service</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Assigned Technician</label>
+              <input type="text" class="form-input" id="assetTechnician" placeholder="e.g. Rahul Sharma">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Service Date</label>
+              <input type="date" class="form-input" id="assetLastService">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Next Service Date</label>
+            <input type="date" class="form-input" id="assetNextService">
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('addAssetModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Asset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Issue Modal (Quick from Dashboard) -->
+  <div class="modal-overlay" id="reportIssueModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Report Issue</h3>
+        <button class="modal-close" onclick="Modal.close('reportIssueModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <!-- AI Triage Box -->
+        <div class="ai-triage-box hidden" id="aiTriageBox">
+          <div class="ai-triage-header">
+            <span class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggestion</span>
+            <span class="ai-triage-title">Auto-analyzed from your description</span>
+          </div>
+          <div class="ai-suggestion-grid" id="aiSuggestions"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Possible Causes</div>
+              <ul class="ai-causes-list" id="aiCauses"></ul>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Initial Checks</div>
+              <ul class="ai-checks-list" id="aiChecks"></ul>
+            </div>
+          </div>
+        </div>
+
+        <form id="reportIssueForm" onsubmit="handleReportIssue(event)">
+          <div class="form-group">
+            <label class="form-label">Select Asset *</label>
+            <select class="form-select" id="issueAsset" required>
+              <option value="">Choose Asset</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Describe the Issue *</label>
+            <textarea class="form-textarea" id="issueDescription" placeholder="Describe what's wrong... e.g. The projector display flickers intermittently" required oninput="handleAITriage(this.value)"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Title *</label>
+              <input type="text" class="form-input" id="issueTitle" placeholder="Brief title" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority *</label>
+              <select class="form-select" id="issuePriority" required>
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="issueCategory" required>
+                <option value="">Select Category</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Software">Software</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Structural">Structural</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Evidence Image URL</label>
+              <input type="text" class="form-input" id="issueEvidence" placeholder="https://example.com/photo.jpg">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Reporter Name *</label>
+              <input type="text" class="form-input" id="issueReporterName" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reporter Email *</label>
+              <input type="email" class="form-input" id="issueReporterEmail" placeholder="your@email.com" required>
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('reportIssueModal')">Cancel</button>
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-triangle-exclamation"></i> Submit Issue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="storage.js"></script>
+  <script src="script.js"></script>
+  <script src="qr.js"></script>
+  <script src="history.js"></script>
+  <script src="issue.js"></script>
+  <script src="dashboard.js"></script>
+
+</body>
+</html>

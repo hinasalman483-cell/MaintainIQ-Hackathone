@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaintainIQ – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    /* ===== VARIABLES ===== */
+    :root {
+      --primary: #2563EB;
+      --primary-light: #3B82F6;
+      --primary-dark: #1D4ED8;
+      --green: #22C55E;
+      --red: #EF4444;
+      --orange: #F97316;
+      --bg: #F0F4FF;
+      --bg2: #E0E7FF;
+      --card: rgba(255,255,255,0.85);
+      --border: rgba(37,99,235,0.15);
+      --text: #0F172A;
+      --text2: #475569;
+      --muted: #94A3B8;
+      --input-bg: rgba(255,255,255,0.7);
+      --input-border: rgba(37,99,235,0.2);
+      --shadow: 0 8px 32px rgba(37,99,235,0.12);
+      --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #070B14;
+      --bg2: #0F172A;
+      --card: rgba(30,41,59,0.85);
+      --border: rgba(99,102,241,0.2);
+      --text: #F1F5F9;
+      --text2: #CBD5E1;
+      --muted: #64748B;
+      --input-bg: rgba(30,41,59,0.6);
+      --input-border: rgba(99,102,241,0.3);
+      --shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      overflow: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; outline: none; font-family: 'Poppins', sans-serif; }
+
+    /* ===== ANIMATED BACKGROUND ===== */
+    .bg-orbs {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5;
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+    .orb-1 { width: 400px; height: 400px; background: #2563EB; top: -10%; left: -5%; animation-delay: 0s; }
+    .orb-2 { width: 350px; height: 350px; background: #6366F1; bottom: -10%; right: -5%; animation-delay: 2s; }
+    .orb-3 { width: 300px; height: 300px; background: #22C55E; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: 4s; }
+    .orb-4 { width: 250px; height: 250px; background: #A855F7; top: 10%; right: 20%; animation-delay: 6s; }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -40px) scale(1.05); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(15px, 30px) scale(1.02); }
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .auth-container {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px; padding: 20px;
+    }
+
+    /* ===== BACK LINK ===== */
+    .back-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 500; color: var(--text2);
+      margin-bottom: 24px; transition: all 0.2s ease;
+    }
+    .back-link:hover { color: var(--primary); transform: translateX(-4px); }
+
+    /* ===== GLASS CARD ===== */
+    .auth-card {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      animation: cardIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .auth-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--primary), #6366F1, var(--green));
+    }
+
+    /* ===== LOGO ===== */
+    .auth-logo { text-align: center; margin-bottom: 32px; }
+    .auth-logo-icon {
+      width: 56px; height: 56px; border-radius: 16px; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 24px; color: #fff;
+      background: linear-gradient(135deg, var(--primary), #6366F1);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.3); margin-bottom: 14px;
+    }
+    .auth-logo h1 { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .auth-logo p { font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 4px; }
+
+    /* ===== TAB SWITCH ===== */
+    .auth-tabs { display: flex; background: var(--input-bg); border-radius: 12px; padding: 4px; margin-bottom: 28px; }
+    .auth-tab {
+      flex: 1; padding: 11px 0; text-align: center; font-size: 14px; font-weight: 600;
+      color: var(--text2); border-radius: 10px; background: transparent;
+      transition: all 0.3s ease; position: relative;
+    }
+    .auth-tab.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+    }
+    .auth-tab:not(.active):hover { color: var(--primary); background: rgba(37,99,235,0.06); }
+
+    /* ===== FORMS ===== */
+    .auth-form { display: none; animation: formIn 0.35s ease; }
+    .auth-form.active { display: block; }
+    @keyframes formIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+
+    .form-group { margin-bottom: 18px; position: relative; }
+    .form-label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text2);
+      margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .input-wrapper { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: 15px; transition: color 0.2s ease; pointer-events: none;
+    }
+    .form-input {
+      width: 100%; padding: 13px 14px 13px 44px;
+      border: 1.5px solid var(--input-border); border-radius: 12px;
+      background: var(--input-bg); color: var(--text);
+      font-size: 14px; font-family: 'Poppins', sans-serif;
+      transition: all 0.2s ease; backdrop-filter: blur(8px);
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+    }
+    .form-input:focus + .input-icon,
+    .form-input:focus ~ .input-icon { color: var(--primary); }
+    .form-input::placeholder { color: var(--muted); }
+    .form-input.has-error { border-color: var(--red); }
+    .form-input.has-error:focus { box-shadow: 0 0 0 4px rgba(239,68,68,0.1); }
+    .form-error {
+      font-size: 12px; color: var(--red); margin-top: 5px;
+      display: none; align-items: center; gap: 4px;
+    }
+    .form-error.visible { display: flex; }
+
+    /* Password Toggle */
+    .pass-toggle {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; color: var(--muted); font-size: 15px; padding: 4px;
+    }
+    .pass-toggle:hover { color: var(--text2); }
+
+    /* ===== CHECKBOX ===== */
+    .form-check {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+      font-size: 13px; color: var(--text2); cursor: pointer;
+    }
+    .form-check input { display: none; }
+    .checkmark {
+      width: 20px; height: 20px; border: 2px solid var(--input-border);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease; flex-shrink: 0; font-size: 11px; color: transparent;
+    }
+    .form-check input:checked + .checkmark {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .form-check a { color: var(--primary); font-weight: 600; }
+    .form-check a:hover { text-decoration: underline; }
+
+    /* ===== SUBMIT BUTTON ===== */
+    .btn-submit {
+      width: 100%; padding: 14px; font-size: 15px; font-weight: 700;
+      border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), #4F46E5);
+      color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.3);
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(37,99,235,0.4);
+    }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit.loading { pointer-events: none; opacity: 0.8; }
+    .btn-submit .spinner {
+      width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      display: flex; align-items: center; gap: 14px; margin: 24px 0;
+      font-size: 12px; color: var(--muted); font-weight: 500;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ===== DEMO CREDENTIALS ===== */
+    .demo-box {
+      background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.15);
+      border-radius: 12px; padding: 16px; margin-top: 20px; text-align: center;
+    }
+    .demo-box-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--primary); margin-bottom: 10px;
+    }
+    .demo-creds {
+      display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+    }
+    .demo-cred { text-align: center; }
+    .demo-cred-label { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .demo-cred-value {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      font-family: 'Courier New', monospace; background: var(--input-bg);
+      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+      margin-top: 3px;
+    }
+    .btn-demo {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+      padding: 8px 18px; font-size: 12px; font-weight: 700; border-radius: 8px;
+      background: var(--primary); color: #fff; transition: all 0.2s ease;
+    }
+    .btn-demo:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+
+    /* ===== TOAST ===== */
+    .toast-container {
+      position: fixed; top: 24px; right: 24px; z-index: 5000;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      min-width: 300px; max-width: 400px;
+      animation: toastIn 0.4s ease; backdrop-filter: blur(16px);
+    }
+    .toast::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; border-radius: 4px 0 0 4px;
+    }
+    .toast.success::before { background: var(--green); }
+    .toast.error::before { background: var(--red); }
+    .toast.warning::before { background: var(--orange); }
+    .toast-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+    .toast.success .toast-icon { background: rgba(34,197,94,0.1); color: var(--green); }
+    .toast.error .toast-icon { background: rgba(239,68,68,0.1); color: var(--red); }
+    .toast.warning .toast-icon { background: rgba(249,115,22,0.1); color: var(--orange); }
+    .toast-content { flex: 1; }
+    .toast-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .toast-message { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .toast-close {
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      border-radius: 6px; background: none; color: var(--muted); font-size: 12px; flex-shrink: 0;
+    }
+    .toast-close:hover { background: rgba(0,0,0,0.05); color: var(--text); }
+    .toast.removing { animation: toastOut 0.3s ease forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    /* ===== THEME TOGGLE ===== */
+    .theme-float {
+      position: fixed; bottom: 24px; right: 24px; z-index: 100;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--text2); box-shadow: var(--shadow);
+      transition: all 0.3s ease; backdrop-filter: blur(16px);
+    }
+    .theme-float:hover { transform: scale(1.1); color: var(--primary); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .auth-card { padding: 32px 24px; }
+      .auth-logo-icon { width: 48px; height: 48px; font-size: 20px; }
+      .auth-logo h1 { font-size: 20px; }
+      .demo-creds { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ANIMATED BACKGROUND -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="auth-container">
+
+    <!-- BACK LINK -->
+    <a href="home.html" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Home
+    </a>
+
+    <!-- GLASS CARD -->
+    <div class="auth-card">
+      <!-- LOGO -->
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><i class="fa-solid fa-qrcode"></i></div>
+        <h1>MaintainIQ</h1>
+        <p>Sign in to your workspace</p>
+      </div>
+
+      <!-- TAB SWITCH -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- ===== LOGIN FORM ===== -->
+      <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email or Username</label>
+          <div class="input-wrapper">
+            <input type="text" class="form-input" id="loginEmail" placeholder="admin@maintainiq.com" autocomplete="username">
+            <i class="fa-solid fa-envelope input-icon"></i>
+          </div>
+          <div class="form-error" id="loginEmailError"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <button type="button" class="pass-toggle" onclick="togglePass('loginPassword', this)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="form-error" id="loginPassError"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+        </div>
+
+        <label class="form-check">
+          <input type="checkbox" id="rememberMe">
+          <span class="checkmark"><i class="fa-solid fa-check"></i></span>
+          Remember me
+        </label>
+
+        <button type="submit" class="btn-submit" id="loginBtn">
+          <span class="btn-text"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</span>
+          <span class="spinner"></span>
+        </button>
+
+        <div class="divider">or</div>
+
+        <div class="demo-box">
+          <div class="demo-box-title"><i class="fa-solid fa-flask"></i> Demo Credentials</div>
+          <div class="demo-creds">
+            <div class="demo-cred">
+              <div class="demo-cred-label">Email</div>
+              <div class="demo-cred-value">admin</div>
+            </div>
+            <div class="demo-cred">
+              <div class="demo-cred-label">Password</div>
+              <div class="demo-cred-value">admin123</div>
+            </div>
+          </div>
+          <button type="button" class="btn-demo" onclick="fillDemo()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fill
+          </button>
+        </div>
+      </form>
+
+      <!-- ===== SIGNUP FORM ===== -->
+      <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-wrapper">
+            <input type="text" class="form-input" id="signupName" placeholder="John Doe" autocomplete="name">
+            <i class="fa-solid fa-user input-icon"></i>
+          </div>
+          <div class="form-error" id="signupNameError"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-wrapper">
+            <input type="email" class="form-input" id="signupEmail" placeholder="you@company.com" autocomplete="email">
+            <i class="fa-solid fa-envelope input-icon"></i>
+          </div>
+          <div class="form-error" id="signupEmailError"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="form-input" id="signupPassword" placeholder="Min 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <button type="button" class="pass-toggle" onclick="togglePass('signupPassword', this)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="form-error" id="signupPassError"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+          <!-- Password Strength -->
+          <div style="display:flex;gap:4px;margin-top:8px;" id="strengthBars">
+            <div style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:background 0.3s;" class="str-bar"></div>
+            <div style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:background 0.3s;" class="str-bar"></div>
+            <div style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:background 0.3s;" class="str-bar"></div>
+            <div style="flex:1;height:3px;border-radius:3px;background:var(--border);transition:background 0.3s;" class="str-bar"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="strengthText"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <input type="password" class="form-input" id="signupConfirm" placeholder="Re-enter password" autocomplete="new-password">
+            <i class="fa-solid fa-lock input-icon"></i>
+          </div>
+          <div class="form-error" id="signupConfirmError"><i class="fa-solid fa-circle-exclamation"></i> <span></span></div>
+        </div>
+
+        <label class="form-check">
+          <input type="checkbox" id="agreeTerms">
+          <span class="checkmark"><i class="fa-solid fa-check"></i></span>
+          I agree to the <a href="#">Terms of Service</a>
+        </label>
+
+        <button type="submit" class="btn-submit" id="signupBtn">
+          <span class="btn-text"><i class="fa-solid fa-user-plus"></i> Create Account</span>
+          <span class="spinner"></span>
+        </button>
+      </form>
+
+    </div><!-- /auth-card -->
+
+    <!-- FOOTER TEXT -->
+    <div style="text-align:center;margin-top:20px;font-size:12px;color:var(--muted);">
+      MaintainIQ &copy; 2026 · AI Powered QR Maintenance Platform
+    </div>
+
+  </div><!-- /auth-container -->
+
+  <!-- THEME TOGGLE -->
+  <button class="theme-float" id="themeFloat" onclick="toggleTheme()" title="Toggle Theme">
+    <i class="fa-solid fa-moon"></i>
+  </button>
+
+  <!-- ALL JAVASCRIPT -->
+  <script>
+    /* =============================================
+       AUTH SYSTEM – LocalStorage Based
+       ============================================= */
+
+    /* ---- Constants ---- */
+    var USERS_KEY = 'miq_users';
+    var AUTH_KEY = 'miq_auth';
+    var SETTINGS_KEY = 'miq_settings';
+
+    /* ---- Get Users from Storage ---- */
+    function getUsers() {
+      try {
+        var data = localStorage.getItem(USERS_KEY);
+        if (!data) return [];
+        var parsed = JSON.parse(data);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch(e) {
+        /* Corrupted data — reset */
+        localStorage.removeItem(USERS_KEY);
+        return [];
+      }
+    }
+
+    /* ---- Save Users to Storage ---- */
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    /* ---- Initialize Default Admin User ---- */
+    function initDefaultUser() {
+      var users = getUsers();
+      var adminExists = users.some(function(u) {
+        return u.email === 'admin@maintainiq.com' || u.username === 'admin';
+      });
+      if (!adminExists) {
+        users.push({
+          id: 'usr_' + Date.now(),
+          name: 'Admin',
+          email: 'admin@maintainiq.com',
+          username: 'admin',
+          password: 'admin123',
+          role: 'admin',
+          createdAt: new Date().toISOString()
+        });
+        saveUsers(users);
+      }
+    }
+
+    /* ---- Set Auth State ---- */
+    function setAuth(user) {
+      var authData = {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+        loginAt: new Date().toISOString()
+      };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authData));
+    }
+
+    /* ---- Get Auth State ---- */
+    function getAuth() {
+      try {
+        var data = localStorage.getItem(AUTH_KEY);
+        return data ? JSON.parse(data) : null;
+      } catch(e) { return null; }
+    }
+
+    /* ---- Clear Auth (Logout) ---- */
+    function clearAuth() {
+      localStorage.removeItem(AUTH_KEY);
+    }
+
+    /* ---- Check if Logged In ---- */
+    function isLoggedIn() {
+      return getAuth() !== null;
+    }
+
+    /* =============================================
+       TOAST NOTIFICATIONS
+       ============================================= */
+    var toastContainer = document.getElementById('toastContainer');
+
+    function showToast(type, title, message) {
+      var icons = { success: 'fa-check', error: 'fa-xmark', warning: 'fa-exclamation' };
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + type;
+      toast.innerHTML =
+        '<div class="toast-icon"><i class="fa-solid ' + (icons[type] || 'fa-info') + '"></i></div>' +
+        '<div class="toast-content">' +
+          '<div class="toast-title">' + escapeHtml(title) + '</div>' +
+          '<div class="toast-message">' + escapeHtml(message) + '</div>' +
+        '</div>' +
+        '<button class="toast-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>';
+      toastContainer.appendChild(toast);
+      setTimeout(function() {
+        toast.classList.add('removing');
+        setTimeout(function() { if (toast.parentNode) toast.remove(); }, 300);
+      }, 4000);
+    }
+
+    function escapeHtml(str) {
+      var div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /* =============================================
+       TAB SWITCHING
+       ============================================= */
+    function switchTab(tab) {
+      var tabLogin = document.getElementById('tabLogin');
+      var tabSignup = document.getElementById('tabSignup');
+      var loginForm = document.getElementById('loginForm');
+      var signupForm = document.getElementById('signupForm');
+
+      /* Clear all errors */
+      clearAllErrors();
+
+      if (tab === 'login') {
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        loginForm.classList.add('active');
+        signupForm.classList.remove('active');
+      } else {
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        signupForm.classList.add('active');
+        loginForm.classList.remove('active');
+      }
+    }
+
+    /* =============================================
+       FORM VALIDATION HELPERS
+       ============================================= */
+    function showError(inputId, errorId, message) {
+      var input = document.getElementById(inputId);
+      var error = document.getElementById(errorId);
+      if (input) input.classList.add('has-error');
+      if (error) {
+        error.classList.add('visible');
+        error.querySelector('span').textContent = message;
+      }
+    }
+
+    function clearError(inputId, errorId) {
+      var input = document.getElementById(inputId);
+      var error = document.getElementById(errorId);
+      if (input) input.classList.remove('has-error');
+      if (error) error.classList.remove('visible');
+    }
+
+    function clearAllErrors() {
+      document.querySelectorAll('.form-input').forEach(function(inp) { inp.classList.remove('has-error'); });
+      document.querySelectorAll('.form-error').forEach(function(err) { err.classList.remove('visible'); });
+    }
+
+    function isEmailValid(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    /* =============================================
+       PASSWORD TOGGLE
+       ============================================= */
+    function togglePass(inputId, btn) {
+      var input = document.getElementById(inputId);
+      var icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    /* =============================================
+       PASSWORD STRENGTH CHECKER
+       ============================================= */
+    function checkStrength(pass) {
+      var bars = document.querySelectorAll('.str-bar');
+      var text = document.getElementById('strengthText');
+      var strength = 0;
+
+      if (pass.length >= 6) strength++;
+      if (pass.length >= 10) strength++;
+      if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) strength++;
+      if (/[0-9]/.test(pass) && /[^A-Za-z0-9]/.test(pass)) strength++;
+
+      var colors = ['', '#EF4444', '#F97316', '#FACC15', '#22C55E'];
+      var labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+
+      bars.forEach(function(bar, i) {
+        bar.style.background = (i < strength) ? colors[strength] : 'var(--border)';
+      });
+
+      if (text) {
+        text.textContent = pass.length > 0 ? labels[strength] : '';
+        text.style.color = colors[strength] || 'var(--muted)';
+      }
+    }
+
+    /* =============================================
+       DEMO FILL
+       ============================================= */
+    function fillDemo() {
+      document.getElementById('loginEmail').value = 'admin';
+      document.getElementById('loginPassword').value = 'admin123';
+      clearError('loginEmail', 'loginEmailError');
+      clearError('loginPassword', 'loginPassError');
+    }
+
+    /* =============================================
+       LOGIN HANDLER
+       ============================================= */
+    function handleLogin(e) {
+      e.preventDefault();
+      clearAllErrors();
+
+      var emailOrUser = document.getElementById('loginEmail').value.trim();
+      var password = document.getElementById('loginPassword').value;
+      var valid = true;
+
+      /* Validate */
+      if (!emailOrUser) {
+        showError('loginEmail', 'loginEmailError', 'Email or username is required');
+        valid = false;
+      }
+      if (!password) {
+        showError('loginPassword', 'loginPassError', 'Password is required');
+        valid = false;
+      }
+      if (!valid) return;
+
+      /* Show loading */
+      var btn = document.getElementById('loginBtn');
+      btn.classList.add('loading');
+
+      /* Simulate network delay */
+      setTimeout(function() {
+        var users = getUsers();
+
+        /* Find user - supports login with email, username, or 'admin' shortcut */
+        var found = users.filter(function(u) {
+          return (u.email === emailOrUser || u.username === emailOrUser) && u.password === password;
+        });
+
+        btn.classList.remove('loading');
+
+        if (found.length > 0) {
+          setAuth(found[0]);
+          showToast('success', 'Welcome back!', 'Logged in as ' + found[0].name);
+
+          /* Redirect after short delay */
+          setTimeout(function() {
+            window.location.href = 'index.html';
+          }, 800);
+        } else {
+          showError('loginEmail', 'loginEmailError', 'Invalid email/username or password');
+          showToast('error', 'Login Failed', 'Please check your credentials');
+        }
+      }, 1200);
+    }
+
+    /* =============================================
+       SIGNUP HANDLER
+       ============================================= */
+    function handleSignup(e) {
+      e.preventDefault();
+      clearAllErrors();
+
+      var name = document.getElementById('signupName').value.trim();
+      var email = document.getElementById('signupEmail').value.trim();
+      var password = document.getElementById('signupPassword').value;
+      var confirm = document.getElementById('signupConfirm').value;
+      var agreed = document.getElementById('agreeTerms').checked;
+      var valid = true;
+
+      /* Validate */
+      if (!name || name.length < 2) {
+        showError('signupName', 'signupNameError', 'Name must be at least 2 characters');
+        valid = false;
+      }
+      if (!email) {
+        showError('signupEmail', 'signupEmailError', 'Email is required');
+        valid = false;
+      } else if (!isEmailValid(email)) {
+        showError('signupEmail', 'signupEmailError', 'Please enter a valid email');
+        valid = false;
+      }
+      if (!password) {
+        showError('signupPassword', 'signupPassError', 'Password is required');
+        valid = false;
+      } else if (password.length < 6) {
+        showError('signupPassword', 'signupPassError', 'Password must be at least 6 characters');
+        valid = false;
+      }
+      if (!confirm) {
+        showError('signupConfirm', 'signupConfirmError', 'Please confirm your password');
+        valid = false;
+      } else if (password !== confirm) {
+        showError('signupConfirm', 'signupConfirmError', 'Passwords do not match');
+        valid = false;
+      }
+      if (!agreed) {
+        showToast('warning', 'Terms Required', 'Please agree to the Terms of Service');
+        valid = false;
+      }
+      if (!valid) return;
+
+      /* Show loading */
+      var btn = document.getElementById('signupBtn');
+      btn.classList.add('loading');
+
+      /* Simulate network delay */
+      setTimeout(function() {
+        var users = getUsers();
+
+        /* Check if email or username already exists */
+        var exists = users.some(function(u) {
+          return u.email === email;
+        });
+
+        btn.classList.remove('loading');
+
+        if (exists) {
+          showError('signupEmail', 'signupEmailError', 'An account with this email already exists');
+          showToast('error', 'Signup Failed', 'Email already registered');
+          return;
+        }
+
+        /* Create username from email */
+        var username = email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+        var baseUsername = username;
+        var counter = 1;
+        while (users.some(function(u) { return u.username === username; })) {
+          username = baseUsername + counter;
+          counter++;
+        }
+
+        /* Create user */
+        var newUser = {
+          id: 'usr_' + Date.now(),
+          name: name,
+          email: email,
+          username: username,
+          password: password,
+          role: 'user',
+          createdAt: new Date().toISOString()
+        };
+
+        users.push(newUser);
+        saveUsers(user);
+
+        /* Auto login */
+        setAuth(newUser);
+        showToast('success', 'Account Created!', 'Welcome to MaintainIQ, ' + name);
+
+        setTimeout(function() {
+          window.location.href = 'index.html';
+        }, 800);
+      }, 1500);
+    }
+
+    /* =============================================
+       THEME TOGGLE
+       ============================================= */
+    function toggleTheme() {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      var icon = document.querySelector('#themeFloat i');
+      if (icon) icon.className = next === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      try {
+        var s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        s.theme = next;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      } catch(e) {}
+    }
+
+    /* Apply saved theme */
+    (function() {
+      try {
+        var s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (s && s.theme) {
+          document.documentElement.setAttribute('data-theme', s.theme);
+          var icon = document.querySelector('#themeFloat i');
+          if (icon) icon.className = s.theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+      } catch(e) {}
+    })();
+
+    /* =============================================
+       REAL-TIME INPUT VALIDATION
+       ============================================= */
+    document.getElementById('loginEmail').addEventListener('input', function() {
+      clearError('loginEmail', 'loginEmailError');
+    });
+    document.getElementById('loginPassword').addEventListener('input', function() {
+      clearError('loginPassword', 'loginPassError');
+    });
+    document.getElementById('signupName').addEventListener('input', function() {
+      clearError('signupName', 'signupNameError');
+    });
+    document.getElementById('signupEmail').addEventListener('input', function() {
+      clearError('signupEmail', 'signupEmailError');
+    });
+    document.getElementById('signupConfirm').addEventListener('input', function() {
+      clearError('signupConfirm', 'signupConfirmError');
+    });
+
+    /* =============================================
+       INITIALIZATION
+       ============================================= */
+    (function init() {
+      /* Create default admin user */
+      initDefaultUser();
+
+      /* If already logged in, redirect to dashboard */
+      if (isLoggedIn()) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      /* Check URL params for signup tab */
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'signup') {
+        switchTab('signup');
+      }
+
+      /* Enter key support for login form */
+      document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') handleLogin(e);
+      });
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaintainIQ – Public Asset</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="App.css">
+</head>
+<body class="public-page">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Public Header -->
+  <div class="public-header">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
+      <div style="width:32px;height:32px;background:rgba(255,255,255,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+        <i class="fa-solid fa-qrcode" style="font-size:14px;"></i>
+      </div>
+      <h1>MaintainIQ</h1>
+    </div>
+    <p>Scan & Report – Asset Information Portal</p>
+  </div>
+
+  <!-- Asset Card -->
+  <div class="public-card animate-fade-in-up" id="publicCard">
+    <div class="public-card-body" id="publicBody">
+      <!-- Content loaded by JS -->
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="text-align:center;padding:20px;font-size:11px;color:var(--text-muted);">
+    Powered by <strong style="color:var(--primary);">MaintainIQ</strong> · AI Powered QR Maintenance Platform
+  </div>
+
+  <!-- Report Issue Modal -->
+  <div class="modal-overlay" id="publicReportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--red);margin-right:6px;"></i> Report Issue</h3>
+        <button class="modal-close" onclick="Modal.close('publicReportModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-triage-box hidden" id="aiTriageBoxP"></div>
+        <form onsubmit="handlePublicReport(event)">
+          <input type="hidden" id="pubAssetCode">
+          <div style="padding:10px 14px;background:var(--primary-bg);border-radius:var(--radius-sm);margin-bottom:16px;font-size:13px;color:var(--primary);font-weight:600;" id="pubAssetLabel"></div>
+          <div class="form-group">
+            <label class="form-label">Describe the Issue *</label>
+            <textarea class="form-textarea" id="pubDescription" placeholder="Tell us what's wrong..." required oninput="handleAITriageP(this.value)"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Title *</label>
+              <input type="text" class="form-input" id="pubTitle" placeholder="Brief title" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select class="form-select" id="pubPriority">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="pubCategory" required>
+                <option value="">Select</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Software">Software</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Structural">Structural</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Evidence Photo URL</label>
+              <input type="text" class="form-input" id="pubEvidence" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name *</label>
+              <input type="text" class="form-input" id="pubName" placeholder="Full name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Email *</label>
+              <input type="email" class="form-input" id="pubEmail" placeholder="email@example.com" required>
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('publicReportModal')">Cancel</button>
+            <button type="submit" class="btn btn-danger" style="padding:12px 24px;font-size:14px;"><i class="fa-solid fa-paper-plane"></i> Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="publicSuccessModal">
+    <div class="modal" style="max-width:400px;text-align:center;">
+      <div class="modal-body" style="padding:40px 30px;">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px;color:var(--green);">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;">Issue Reported!</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;" id="successMessage">Your issue has been submitted successfully.</p>
+        <button class="btn btn-primary btn-block" onclick="Modal.close('publicSuccessModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="script.js"></script>
+  <script src="qr.js"></script>
+  <script src="history.js"></script>
+  <script src="issue.js"></script>
+
+  <script>
+    Toast.init();
+
+    function initPublicPage() {
+      const code = Utils.getParam('id');
+      if (!code) {
+        document.getElementById('publicBody').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-qrcode"></i></div>
+            <h3>Invalid Link</h3>
+            <p>This QR code link doesn't contain a valid asset ID.</p>
+          </div>`;
+        return;
+      }
+
+      const asset = Storage.getAssetByCode(code);
+      if (!asset) {
+        document.getElementById('publicBody').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+            <h3>Asset Not Found</h3>
+            <p>No asset with code "${code}" exists in the system.</p>
+          </div>`;
+        return;
+      }
+
+      document.title = `MaintainIQ – ${asset.name}`;
+      const issues = Storage.getIssuesByAsset(code).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+      document.getElementById('publicBody').innerHTML = `
+        <!-- Asset Name & Status -->
+        <div style="text-align:center;margin-bottom:24px;">
+          <h2 style="font-size:20px;font-weight:800;margin-bottom:6px;">${Utils.escapeHtml(asset.name)}</h2>
+          <div style="font-family:monospace;font-size:12px;color:var(--text-muted);margin-bottom:10px;">${asset.code}</div>
+          <span class="badge ${Utils.statusBadge(asset.status)}" style="font-size:13px;padding:6px 16px;">${asset.status}</span>
+        </div>
+
+        <!-- Info Grid -->
+        <div class="public-info-grid">
+          <div class="public-info-item">
+            <div class="public-info-label">Category</div>
+            <div class="public-info-value">${asset.category}</div>
+          </div>
+          <div class="public-info-item">
+            <div class="public-info-label">Location</div>
+            <div class="public-info-value">${Utils.escapeHtml(asset.location)}</div>
+          </div>
+          <div class="public-info-item">
+            <div class="public-info-label">Condition</div>
+            <div class="public-info-value"><span class="badge ${Utils.conditionBadge(asset.condition)}">${asset.condition}</span></div>
+          </div>
+          <div class="public-info-item">
+            <div class="public-info-label">Technician</div>
+            <div class="public-info-value">${Utils.escapeHtml(asset.technician || 'Unassigned')}</div>
+          </div>
+          <div class="public-info-item">
+            <div class="public-info-label">Last Service</div>
+            <div class="public-info-value">${Utils.formatDate(asset.lastService)}</div>
+          </div>
+          <div class="public-info-item">
+            <div class="public-info-label">Next Service</div>
+            <div class="public-info-value">${Utils.formatDate(asset.nextService)}</div>
+          </div>
+        </div>
+
+        <!-- Recent Issues -->
+        ${issues.length > 0 ? `
+        <div style="margin-bottom:20px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;">Recent Issues</div>
+          ${issues.map(i => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text);">${Utils.escapeHtml(i.title)}</div>
+                <div style="font-size:11px;color:var(--text-muted);">${i.number} · ${Utils.timeAgo(i.createdAt)}</div>
+              </div>
+              <span class="badge ${Utils.statusBadge(i.status)}" style="font-size:10px;">${i.status}</span>
+            </div>
+          `).join('')}
+        </div>` : ''}
+
+        <!-- Report Button -->
+        <button class="public-report-btn" onclick="openPublicReport('${code}', '${Utils.escapeHtml(asset.name)}')">
+          <i class="fa-solid fa-triangle-exclamation"></i> Report an Issue
+        </button>
+      `;
+    }
+
+    function openPublicReport(code, name) {
+      document.getElementById('pubAssetCode').value = code;
+      document.getElementById('pubAssetLabel').innerHTML = `<i class="fa-solid fa-box"></i> Reporting issue for: ${name} (${code})`;
+      document.querySelector('#publicReportModal form').reset();
+      document.getElementById('pubAssetCode').value = code;
+      document.getElementById('pubAssetLabel').innerHTML = `<i class="fa-solid fa-box"></i> Reporting issue for: ${name} (${code})`;
+      document.getElementById('aiTriageBoxP').classList.add('hidden');
+      Modal.open('publicReportModal');
+    }
+
+    let triageDebounceP = null;
+    function handleAITriageP(text) {
+      clearTimeout(triageDebounceP);
+      const box = document.getElementById('aiTriageBoxP');
+      if (!box) return;
+      if (text.trim().length < 8) { box.classList.add('hidden'); return; }
+
+      triageDebounceP = setTimeout(() => {
+        const result = IssueManager.analyzeDescription(text);
+        if (!result) { box.classList.add('hidden'); return; }
+        box.innerHTML = `
+          <div class="ai-triage-header">
+            <span class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggestion</span>
+          </div>
+          <div class="ai-suggestion-grid">
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Title</div><div class="ai-suggestion-value">${result.title}</div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Priority</div><div class="ai-suggestion-value"><span class="badge ${Utils.priorityBadge(result.priority)}">${result.priority}</span></div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Category</div><div class="ai-suggestion-value">${result.category}</div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Confidence</div><div class="ai-suggestion-value" style="color:var(--green);">High</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Possible Causes</div><ul class="ai-causes-list">${result.causes.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+            <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Initial Checks</div><ul class="ai-checks-list">${result.checks.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+          </div>
+        `;
+        const ti = document.getElementById('pubTitle');
+        if (ti && !ti.value) ti.value = result.title;
+        document.getElementById('pubPriority').value = result.priority;
+        document.getElementById('pubCategory').value = result.category;
+        box.classList.remove('hidden');
+      }, 600);
+    }
+
+    function handlePublicReport(e) {
+      e.preventDefault();
+      const code = document.getElementById('pubAssetCode').value;
+      const title = document.getElementById('pubTitle').value.trim();
+      const priority = document.getElementById('pubPriority').value;
+      const category = document.getElementById('pubCategory').value;
+      const name = document.getElementById('pubName').value.trim();
+      const email = document.getElementById('pubEmail').value.trim();
+
+      if (!title || !category || !name || !email) {
+        Toast.warning('Missing Fields', 'Please fill all required fields.');
+        return;
+      }
+
+      const result = Storage.addIssue({
+        assetCode: code, title,
+        description: document.getElementById('pubDescription').value.trim(),
+        priority, category,
+        evidence: document.getElementById('pubEvidence').value.trim(),
+        reporterName: name, reporterEmail: email
+      });
+
+      if (result.success) {
+        HistoryManager.logIssueReported(code, result.number, title, name);
+        Storage.addNotification({ text: `Public report: ${result.number} for ${code}` });
+        Modal.close('publicReportModal');
+        document.getElementById('successMessage').textContent = `Your issue ${result.number} has been submitted. Our team will review it shortly.`;
+        Modal.open('publicSuccessModal');
+        initPublicPage();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initPublicPage);
+  </script>
+
+</body>
+</html>

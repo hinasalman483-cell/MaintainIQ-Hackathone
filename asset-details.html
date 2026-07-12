@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaintainIQ – Asset Details</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="App.css">
+</head>
+<body>
+
+  <div class="loading-screen" id="loadingScreen"><div class="loading-spinner"></div></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="app-layout">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="top-header" id="topHeader"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:13px;color:var(--text-muted);" class="animate-fade-in">
+          <a href="assets.html" style="color:var(--primary);font-weight:500;">Assets</a>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+          <span id="breadcrumbName">Asset</span>
+        </div>
+
+        <!-- Asset Header -->
+        <div class="card animate-fade-in-up" style="margin-bottom:20px;">
+          <div class="card-body" style="padding:24px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+                  <h1 style="font-size:22px;font-weight:800;" id="detailName">—</h1>
+                  <span class="badge" id="detailStatus">—</span>
+                </div>
+                <div style="font-family:monospace;font-size:13px;color:var(--text-muted);margin-bottom:8px;" id="detailCode">—</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;" id="detailActions"></div>
+              </div>
+              <div style="display:flex;gap:8px;" class="no-print">
+                <button class="btn btn-outline btn-sm" onclick="printAssetCard(currentAssetCode)"><i class="fa-solid fa-print"></i> Print Card</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteCurrentAsset()"><i class="fa-solid fa-trash"></i> Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Info + QR -->
+          <div>
+            <!-- Asset Info -->
+            <div class="card animate-fade-in-up stagger-1" style="margin-bottom:20px;">
+              <div class="card-header"><h3 class="card-title">Asset Information</h3></div>
+              <div class="card-body" id="assetInfoBody"></div>
+            </div>
+
+            <!-- QR Code -->
+            <div class="card animate-fade-in-up stagger-3" style="margin-bottom:20px;">
+              <div class="card-header"><h3 class="card-title">QR Code</h3></div>
+              <div class="card-body">
+                <div class="qr-display">
+                  <div id="detailQRContainer"></div>
+                  <div style="font-size:11px;color:var(--text-muted);text-align:center;word-break:break-all;max-width:280px;" id="detailQRUrl"></div>
+                  <div class="qr-actions">
+                    <button class="btn btn-sm btn-primary" onclick="QRManager.download(currentAssetCode)"><i class="fa-solid fa-download"></i> Download PNG</button>
+                    <button class="btn btn-sm btn-outline" onclick="QRManager.copyLink(currentAssetCode)"><i class="fa-solid fa-copy"></i> Copy Link</button>
+                    <button class="btn btn-sm btn-outline" onclick="QRManager.openPublicPage(currentAssetCode)"><i class="fa-solid fa-external-link"></i> Open Page</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Issues + History -->
+          <div>
+            <!-- Issues for this asset -->
+            <div class="card animate-fade-in-up stagger-2" style="margin-bottom:20px;">
+              <div class="card-header">
+                <h3 class="card-title">Issues</h3>
+                <button class="btn btn-sm btn-danger no-print" onclick="openReportIssueForAsset()"><i class="fa-solid fa-plus"></i> Report</button>
+              </div>
+              <div class="card-body" id="assetIssuesBody" style="max-height:300px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- History -->
+            <div class="card animate-fade-in-up stagger-4">
+              <div class="card-header">
+                <h3 class="card-title">Activity History</h3>
+              </div>
+              <div class="card-body" id="assetHistoryBody" style="max-height:400px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Report Issue for this Asset -->
+  <div class="modal-overlay" id="reportIssueForAssetModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Report Issue</h3>
+        <button class="modal-close" onclick="Modal.close('reportIssueForAssetModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-triage-box hidden" id="aiTriageBoxD"></div>
+        <form onsubmit="handleReportForAsset(event)">
+          <input type="hidden" id="rfaAssetCode">
+          <div class="form-group">
+            <label class="form-label">Describe the Issue *</label>
+            <textarea class="form-textarea" id="rfaDescription" placeholder="Describe what's wrong..." required oninput="handleAITriageD(this.value)"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Title *</label>
+              <input type="text" class="form-input" id="rfaTitle" placeholder="Brief title" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority *</label>
+              <select class="form-select" id="rfaPriority" required>
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="rfaCategory" required>
+                <option value="">Select</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Software">Software</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Structural">Structural</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Evidence Image URL</label>
+              <input type="text" class="form-input" id="rfaEvidence" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name *</label>
+              <input type="text" class="form-input" id="rfaName" placeholder="Name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Email *</label>
+              <input type="email" class="form-input" id="rfaEmail" placeholder="email@example.com" required>
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="Modal.close('reportIssueForAssetModal')">Cancel</button>
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-triangle-exclamation"></i> Submit Issue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="script.js"></script>
+  <script src="qr.js"></script>
+  <script src="history.js"></script>
+  <script src="issue.js"></script>
+
+  <script>
+    let currentAssetCode = '';
+
+    function initAssetDetails() {
+      currentAssetCode = Utils.getParam('code');
+      if (!currentAssetCode) {
+        document.querySelector('.page-content').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <h3>No Asset Selected</h3>
+            <p>Go back to assets list and select an asset.</p>
+            <a href="assets.html" class="btn btn-primary"><i class="fa-solid fa-arrow-left"></i> Back to Assets</a>
+          </div>`;
+        return;
+      }
+
+      const asset = Storage.getAssetByCode(currentAssetCode);
+      if (!asset) {
+        document.querySelector('.page-content').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+            <h3>Asset Not Found</h3>
+            <p>No asset with code "${currentAssetCode}" exists.</p>
+            <a href="assets.html" class="btn btn-primary"><i class="fa-solid fa-arrow-left"></i> Back to Assets</a>
+          </div>`;
+        return;
+      }
+
+      document.title = `MaintainIQ – ${asset.name}`;
+
+      /* Header */
+      document.getElementById('breadcrumbName').textContent = asset.name;
+      document.getElementById('detailName').textContent = asset.name;
+      document.getElementById('detailCode').textContent = asset.code;
+      const statusEl = document.getElementById('detailStatus');
+      statusEl.textContent = asset.status;
+      statusEl.className = 'badge ' + Utils.statusBadge(asset.status);
+
+      /* Action buttons */
+      document.getElementById('detailActions').innerHTML = `
+        <span class="badge ${Utils.conditionBadge(asset.condition)}"><i class="fa-solid fa-heart-pulse"></i> ${asset.condition}</span>
+        <span class="badge badge-gray"><i class="fa-solid fa-layer-group"></i> ${asset.category}</span>
+        <span class="badge badge-gray"><i class="fa-solid fa-location-dot"></i> ${Utils.escapeHtml(asset.location)}</span>
+      `;
+
+      /* Info Body */
+      const days = Utils.daysUntil(asset.nextService);
+      const isOverdue = days !== null && days < 0;
+      const isSoon = days !== null && days >= 0 && days <= 7;
+
+      document.getElementById('assetInfoBody').innerHTML = `
+        <div class="issue-detail-row"><span class="issue-detail-label">Asset Code</span><span class="issue-detail-value" style="font-family:monospace;">${asset.code}</span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Category</span><span class="issue-detail-value">${asset.category}</span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Location</span><span class="issue-detail-value">${Utils.escapeHtml(asset.location)}</span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Condition</span><span class="issue-detail-value"><span class="badge ${Utils.conditionBadge(asset.condition)}">${asset.condition}</span></span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Status</span><span class="issue-detail-value"><span class="badge ${Utils.statusBadge(asset.status)}">${asset.status}</span></span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Technician</span><span class="issue-detail-value">${Utils.escapeHtml(asset.technician || 'Unassigned')}</span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Last Service</span><span class="issue-detail-value">${Utils.formatDate(asset.lastService)}</span></div>
+        <div class="issue-detail-row">
+          <span class="issue-detail-label">Next Service</span>
+          <span class="issue-detail-value" style="${isOverdue ? 'color:var(--red);font-weight:700;' : ''}">
+            ${Utils.formatDate(asset.nextService)}
+            ${isOverdue ? '<span class="badge badge-red" style="margin-left:6px;">OVERDUE</span>' : ''}
+            ${isSoon ? '<span class="badge badge-yellow" style="margin-left:6px;">DUE SOON</span>' : ''}
+            ${days !== null && !isOverdue && !isSoon ? `<span style="color:var(--text-muted);font-size:11px;margin-left:6px;">(${days} days)</span>` : ''}
+          </span>
+        </div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Created</span><span class="issue-detail-value">${Utils.formatDateTime(asset.createdAt)}</span></div>
+        <div class="issue-detail-row"><span class="issue-detail-label">Updated</span><span class="issue-detail-value">${Utils.formatDateTime(asset.updatedAt)}</span></div>
+      `;
+
+      /* QR Code */
+      setTimeout(() => {
+        const url = QRManager.generate('detailQRContainer', currentAssetCode, 180);
+        const urlEl = document.getElementById('detailQRUrl');
+        if (urlEl) urlEl.textContent = url;
+      }, 200);
+
+      /* Issues */
+      renderAssetIssues();
+
+      /* History */
+      HistoryManager.renderAssetHistory('assetHistoryBody', currentAssetCode);
+    }
+
+    function renderAssetIssues() {
+      const container = document.getElementById('assetIssuesBody');
+      const issues = Storage.getIssuesByAsset(currentAssetCode);
+
+      if (issues.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">No issues reported for this asset.</div>';
+        return;
+      }
+
+      container.innerHTML = issues.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).map(issue => `
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-light);cursor:pointer;" onclick="viewAssetIssue('${issue.number}')">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span style="font-size:12px;font-weight:700;color:var(--primary);">${issue.number}</span>
+              <span class="badge ${Utils.priorityBadge(issue.priority)}" style="font-size:10px;padding:2px 6px;">${issue.priority}</span>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;" class="truncate">${Utils.escapeHtml(issue.title)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${Utils.timeAgo(issue.createdAt)} · ${issue.reporterName}</div>
+          </div>
+          <span class="badge ${Utils.statusBadge(issue.status)}" style="flex-shrink:0;font-size:10px;">${issue.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function viewAssetIssue(number) {
+      /* Redirect to assets page issues tab with issue detail modal */
+      window.location.href = 'assets.html?tab=issues&issue=' + number;
+    }
+
+    function openReportIssueForAsset() {
+      document.getElementById('rfaAssetCode').value = currentAssetCode;
+      document.querySelector('#reportIssueForAssetModal form').reset();
+      document.getElementById('rfaAssetCode').value = currentAssetCode;
+      document.getElementById('aiTriageBoxD').classList.add('hidden');
+      Modal.open('reportIssueForAssetModal');
+    }
+
+    let triageDebounceD = null;
+    function handleAITriageD(text) {
+      clearTimeout(triageDebounceD);
+      const box = document.getElementById('aiTriageBoxD');
+      if (!box) return;
+      if (text.trim().length < 8) { box.classList.add('hidden'); return; }
+
+      triageDebounceD = setTimeout(() => {
+        const result = IssueManager.analyzeDescription(text);
+        if (!result) { box.classList.add('hidden'); return; }
+        box.innerHTML = `
+          <div class="ai-triage-header">
+            <span class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggestion</span>
+          </div>
+          <div class="ai-suggestion-grid">
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Title</div><div class="ai-suggestion-value">${result.title}</div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Priority</div><div class="ai-suggestion-value"><span class="badge ${Utils.priorityBadge(result.priority)}">${result.priority}</span></div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Category</div><div class="ai-suggestion-value">${result.category}</div></div>
+            <div class="ai-suggestion-item"><div class="ai-suggestion-label">Confidence</div><div class="ai-suggestion-value" style="color:var(--green);">High</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Possible Causes</div><ul class="ai-causes-list">${result.causes.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+            <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Initial Checks</div><ul class="ai-checks-list">${result.checks.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+          </div>
+        `;
+        const ti = document.getElementById('rfaTitle');
+        if (ti && !ti.value) ti.value = result.title;
+        document.getElementById('rfaPriority').value = result.priority;
+        document.getElementById('rfaCategory').value = result.category;
+        box.classList.remove('hidden');
+      }, 600);
+    }
+
+    function handleReportForAsset(e) {
+      e.preventDefault();
+      const code = document.getElementById('rfaAssetCode').value;
+      const title = document.getElementById('rfaTitle').value.trim();
+      const priority = document.getElementById('rfaPriority').value;
+      const category = document.getElementById('rfaCategory').value;
+      const name = document.getElementById('rfaName').value.trim();
+      const email = document.getElementById('rfaEmail').value.trim();
+
+      if (!title || !priority || !category || !name || !email) {
+        Toast.warning('Missing Fields', 'Fill all required fields.');
+        return;
+      }
+
+      const result = Storage.addIssue({
+        assetCode: code, title,
+        description: document.getElementById('rfaDescription').value.trim(),
+        priority, category,
+        evidence: document.getElementById('rfaEvidence').value.trim(),
+        reporterName: name, reporterEmail: email
+      });
+
+      if (result.success) {
+        HistoryManager.logIssueReported(code, result.number, title, name);
+        Storage.addNotification({ text: `Issue ${result.number} reported for ${code}` });
+        Modal.close('reportIssueForAssetModal');
+        Toast.success('Reported', `Issue ${result.number} created!`);
+        initAssetDetails();
+        document.getElementById('sidebar').innerHTML = getSidebarHTML();
+        Sidebar.setActiveNav();
+        Notifications.updateBadge();
+      }
+    }
+
+    function deleteCurrentAsset() {
+      const asset = Storage.getAssetByCode(currentAssetCode);
+      if (!asset) return;
+      if (confirm(`Delete "${asset.name}" (${currentAssetCode})?\n\nThis cannot be undone.`)) {
+        HistoryManager.logAssetDeleted(currentAssetCode, asset.name);
+        Storage.deleteAsset(currentAssetCode);
+        Storage.addNotification({ text: `Asset "${asset.name}" deleted` });
+        Toast.success('Deleted', 'Asset deleted successfully.');
+        setTimeout(() => window.location.href = 'assets.html', 800);
+      }
+    }
+
+    /* Auto-open issue from URL param */
+    function checkURLOpenIssue() {
+      const issueNum = Utils.getParam('issue');
+      if (issueNum) {
+        /* We need to import the issue detail function from assets page context */
+        /* Simple approach: show issue info in a temporary modal */
+        const issue = Storage.getIssueByNumber(issueNum);
+        if (!issue) return;
+
+        let modal = document.getElementById('urlIssueModal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'urlIssueModal';
+          modal.className = 'modal-overlay';
+          modal.innerHTML = `
+            <div class="modal modal-lg">
+              <div class="modal-header">
+                <h3 class="modal-title" id="urlIssueTitle"></h3>
+                <button class="modal-close" onclick="Modal.close('urlIssueModal')"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="modal-body" id="urlIssueBody"></div>
+              <div class="modal-footer">
+                <a href="assets.html?tab=issues" class="btn btn-primary">Manage in Issues Tab</a>
+              </div>
+            </div>
+          `;
+          modal.addEventListener('click', (e) => { if (e.target === modal) Modal.close('urlIssueModal'); });
+          document.body.appendChild(modal);
+        }
+
+        const asset = Storage.getAssetByCode(issue.assetCode);
+        document.getElementById('urlIssueTitle').textContent = issue.number + ' – ' + issue.title;
+        document.getElementById('urlIssueBody').innerHTML = `
+          <div class="issue-detail-row"><span class="issue-detail-label">Status</span><span class="issue-detail-value"><span class="badge ${Utils.statusBadge(issue.status)}">${issue.status}</span></span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Priority</span><span class="issue-detail-value"><span class="badge ${Utils.priorityBadge(issue.priority)}">${issue.priority}</span></span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Category</span><span class="issue-detail-value">${issue.category}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Reporter</span><span class="issue-detail-value">${Utils.escapeHtml(issue.reporterName)}</span></div>
+          <div class="issue-detail-row"><span class="issue-detail-label">Created</span><span class="issue-detail-value">${Utils.formatDateTime(issue.createdAt)}</span></div>
+          ${issue.description ? `<div style="margin-top:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);font-size:13px;color:var(--text-secondary);line-height:1.6;">${Utils.escapeHtml(issue.description)}</div>` : ''}
+        `;
+        setTimeout(() => Modal.open('urlIssueModal'), 500);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar) sidebar.innerHTML = getSidebarHTML();
+      const header = document.getElementById('topHeader');
+      if (header) header.innerHTML = getTopHeaderHTML('Asset Details');
+
+      initApp('Asset Details');
+      initAssetDetails();
+      checkURLOpenIssue();
+    });
+  </script>
+
+</body>
+</html>
